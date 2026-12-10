@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Toast HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--butter:#FFD95A;--mint:#8FD3C1;--tomato:#E5402A;--ink:#1C1B29;--crust:#B8733A;--paper:#FFF8E6;--card:#fff;--muted:#6d6a7c;--line:#eadfc4}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--butter);padding:18px 20px 14px;border-bottom:3px solid var(--ink)}
+header h1{font:28px/1 "Bowlby One",Impact,sans-serif;margin:0;letter-spacing:.5px}
+header .sub{font:12px "Space Mono",monospace;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;border:1.5px solid var(--ink);font:11px "Space Mono",monospace;background:#fff}
+.pill.on{background:var(--mint)}.pill.warn{background:var(--tomato);color:#fff;border-color:var(--tomato)}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:820px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+section{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+h2{font:18px "Bowlby One",Impact,sans-serif;margin:0 0 12px;letter-spacing:.3px}
+h3{font-size:13px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--paper);border-radius:10px;padding:10px}
+.kpi b{display:block;font:26px "Bowlby One",Impact,sans-serif}
+.kpi span{font-size:12px;color:var(--muted)}
+.delta{font:12px "Space Mono",monospace}.up{color:#1d7a5f}.down{color:var(--tomato)}
+svg.chart{width:100%;height:120px;display:block;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:500}
+td a{color:var(--ink)}
+tr.best td{background:#fff4c7}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--tomato);flex:none;margin-top:1px}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.check small{color:var(--muted);font:11px "Space Mono",monospace;margin-left:auto;flex:none}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:var(--mint);border-radius:8px;padding:4px 8px;font:13px "Space Mono",monospace;cursor:pointer;border:none;color:var(--ink)}
+.idea{background:var(--paper);border-left:4px solid var(--crust);padding:8px 10px;border-radius:6px;margin:6px 0;font-size:14px;cursor:pointer}
+.q{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.q img,.q .ph{width:56px;height:70px;object-fit:cover;border-radius:6px;border:1.5px solid var(--ink);background:var(--butter);flex:none}
+.q .when{font:12px "Space Mono",monospace;color:var(--muted)}
+.q .hook{font-size:14px}
+.reply{border-bottom:1px solid var(--line);padding:10px 0}
+.reply .who{font:12px "Space Mono",monospace;color:var(--muted)}
+.reply .them{margin:4px 0}
+.reply .toast{background:var(--mint);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px}
+.reply .status{float:right}
+.muted{color:var(--muted);font-size:13px}
+button.btn{font:600 14px "DM Sans",sans-serif;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+button.link{background:none;border:0;color:var(--muted);font:12px "Space Mono",monospace;cursor:pointer;text-decoration:underline;padding:0}
+input[type=password],input[type=text]{width:100%;padding:10px;border:2px solid var(--ink);border-radius:10px;font:14px "Space Mono",monospace;margin:6px 0 10px}
+.warns{background:#fde3dd;border:2px solid var(--tomato);border-radius:10px;padding:10px 12px;font-size:13px}
+.warns li{margin:2px 0}
+#toast-msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+#toast-msg.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>TOAST HQ</h1>
+  <div class="sub" id="sub">@myhumanasked · loading…</div>
+</header>
+<main id="app">
+  <section class="wide" id="setup" hidden>
+    <h2>Connect</h2>
+    <p class="muted">This page reads the stats from your private <b>toast-autoposter</b> repo. Paste a GitHub fine-grained token with <b>Contents: read-only</b> on that one repo. It's saved only in this browser.</p>
+    <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off">
+    <input type="text" id="repo" value="ToastAIRobot/toast-autoposter">
+    <button class="btn" id="save">Save and load</button>
+    <p class="muted" id="err"></p>
+  </section>
+</main>
+<div id="toast-msg"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-AU");
+const TZ = "Australia/Sydney";
+const sydDate = d => new Date(d).toLocaleDateString("en-CA", {timeZone: TZ});
+const today = sydDate(Date.now());
+const cfg = {token: localStorage.getItem("toast.token") || "", repo: localStorage.getItem("toast.repo") || "ToastAIRobot/toast-autoposter"};
+
+function flash(msg){const t=$("#toast-msg");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1400)}
+function copy(text){navigator.clipboard?.writeText(text).then(()=>flash("Copied"))}
+
+async function gh(path, raw=true){
+  const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+    headers: {Authorization: `Bearer ${cfg.token}`, Accept: raw ? "application/vnd.github.raw+json" : "application/json"}, cache: "no-store"});
+  if (!r.ok) throw new Error(`GitHub said ${r.status} for ${path}`);
+  return r;
+}
+
+async function loadData(){
+  if (cfg.token) return (await gh("data/dashboard.json")).json();
+  // local preview: page served next to the repo files
+  const r = await fetch("../data/dashboard.json", {cache: "no-store"});
+  if (!r.ok) throw new Error("no token");
+  return r.json();
+}
+
+const thumbCache = {};
+async function thumb(folder){
+  if (!folder) return null;
+  if (!(folder in thumbCache)) thumbCache[folder] = (async () => {
+    try {
+      if (!cfg.token) return `../queue/${folder}/slide-01.jpg`;
+      return URL.createObjectURL(await (await gh(`queue/${folder}/slide-01.jpg`)).blob());
+    } catch { return null; }
+  })();
+  return thumbCache[folder];
+}
+
+function showSetup(msg){
+  $("#setup").hidden = false; $("#tok").value = cfg.token; $("#repo").value = cfg.repo;
+  $("#err").textContent = msg || ""; $("#sub").textContent = "@myhumanasked · not connected";
+}
+$("#save").onclick = () => {
+  cfg.token = $("#tok").value.trim(); cfg.repo = $("#repo").value.trim();
+  localStorage.setItem("toast.token", cfg.token); localStorage.setItem("toast.repo", cfg.repo);
+  location.reload();
+};
+
+function sparkline(points){
+  if (points.length < 2) return `<p class="muted">The follower chart fills in after a couple of days of readings.</p>`;
+  const W=600,H=120,P=8, ys=points.map(p=>p.v), min=Math.min(...ys), max=Math.max(...ys), span=(max-min)||1;
+  const xy = points.map((p,i)=>[P+i*(W-2*P)/(points.length-1), H-P-(p.v-min)/span*(H-2*P)]);
+  const d = xy.map((c,i)=>(i?"L":"M")+c[0].toFixed(1)+" "+c[1].toFixed(1)).join(" ");
+  const last = xy[xy.length-1];
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Followers over time">
+    <path d="${d} L${last[0]} ${H} L${P} ${H} Z" fill="#FFD95A" opacity=".45"/>
+    <path d="${d}" fill="none" stroke="#1C1B29" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#E5402A"/></svg>
+    <div class="muted" style="display:flex;justify-content:space-between;font:11px 'Space Mono',monospace"><span>${esc(points[0].d)}</span><span>${esc(points.at(-1).d)}</span></div>`;
+}
+
+function numbers(D){
+  const h = D.history || [], a = D.account || {};
+  const now = a.followers_count ?? h.at(-1)?.followers;
+  const weekAgo = h.find(x => x.date >= sydDate(Date.now()-7*864e5))?.followers;
+  const delta = now != null && weekAgo != null ? now - weekAgo : null;
+  const posts = D.posts || [];
+  const sum = k => posts.reduce((s,p)=>s+(+p[k]||0),0);
+  return `<section class="wide"><h2>Numbers</h2>
+    <div class="kpis">
+      <div class="kpi"><b>${fmt(now)}</b><span>followers</span>${delta!=null?`<div class="delta ${delta>=0?"up":"down"}">${delta>=0?"+":""}${delta} this week</div>`:""}</div>
+      <div class="kpi"><b>${fmt(posts.length ? sum("reach") : null)}</b><span>total reach</span></div>
+      <div class="kpi"><b>${fmt(posts.length ? sum("like_count") : null)}</b><span>likes</span></div>
+      <div class="kpi"><b>${fmt(posts.length ? sum("saved")+sum("shares") : null)}</b><span>saves + shares</span></div>
+    </div>
+    ${sparkline(h.map(x=>({d:x.date,v:x.followers})))}
+  </section>`;
+}
+
+function postsTable(D){
+  const posts = (D.posts||[]).slice();
+  if (!posts.length) return `<section class="wide"><h2>Posts</h2><p class="muted">Post numbers appear after the first stats run with a token that has insights access.</p></section>`;
+  const best = Math.max(...posts.map(p=>(+p.saved||0)+(+p.shares||0)));
+  return `<section class="wide"><h2>Posts</h2><div style="overflow-x:auto"><table>
+    <tr><th>Post</th><th>Reach</th><th>Views</th><th>Likes</th><th>Comments</th><th>Saves</th><th>Shares</th></tr>
+    ${posts.map(p=>`<tr class="${best>0&&(+p.saved||0)+(+p.shares||0)===best?"best":""}">
+      <td><a href="${esc(p.permalink)}" target="_blank" rel="noopener">${esc(p.title||p.folder||"post")}</a><div class="muted" style="font-size:11px">${new Date(p.timestamp).toLocaleDateString("en-AU",{timeZone:TZ,day:"numeric",month:"short"})}</div></td>
+      <td>${fmt(p.reach)}</td><td>${fmt(p.views)}</td><td>${fmt(p.like_count)}</td><td>${fmt(p.comments_count)}</td><td>${fmt(p.saved)}</td><td>${fmt(p.shares)}</td></tr>`).join("")}
+  </table></div><p class="muted">Highlighted: most saves + shares, the best signal of what to make more of.</p></section>`;
+}
+
+function growth(D){
+  const g = D.growth || {}, key = "toast.done."+today;
+  const done = JSON.parse(localStorage.getItem(key) || "[]");
+  const dayN = Math.floor(Date.parse(today)/864e5);
+  const tags = (g.hashtags_by_day||[])[dayN % Math.max(1,(g.hashtags_by_day||[]).length)] || [];
+  const ideas = g.comment_ideas || [];
+  const picks = ideas.length ? [0,1,2].map(i => ideas[(dayN*3+i) % ideas.length]) : [];
+  const routine = g.routine || [];
+  const mins = routine.reduce((s,r)=>s+(r.mins||0),0);
+  return `<section id="growth"><h2>Today's growth routine</h2>
+    <p class="muted">About ${mins} minutes, done by hand in the Instagram app. ${done.length}/${routine.length} done.</p>
+    ${routine.map(r=>`<label class="check ${done.includes(r.id)?"done":""}"><input type="checkbox" data-id="${esc(r.id)}" ${done.includes(r.id)?"checked":""}><span>${esc(r.task)}</span><small>${r.mins||""}m</small></label>`).join("")}
+    <h3>Today's hashtags (tap to copy)</h3><div class="tags">${tags.map(t=>`<button class="tag" data-copy="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <h3>Comment ideas (tap to copy)</h3>${[...new Set(picks)].map(i=>`<div class="idea" data-copy="${esc(i)}">${esc(i)}</div>`).join("")}
+    <h3>Who to engage with</h3><ul class="muted" style="padding-left:18px;margin:0">${(g.target_accounts||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <h3>Ground rules</h3><ul class="muted" style="padding-left:18px;margin:0">${(g.rules||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    ${new Date().toLocaleDateString("en-AU",{timeZone:TZ,weekday:"long"})==="Sunday"?`<h3>Sunday check-in</h3><ul class="muted" style="padding-left:18px;margin:0">${(g.weekly||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+  </section>`;
+}
+
+function queue(D){
+  const q = D.queue || [];
+  const when = iso => new Date(iso).toLocaleString("en-AU",{timeZone:TZ,weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+  return `<section id="queue"><h2>Coming up</h2>
+    ${D.paused?`<p class="pill warn">Posting is paused</p>`:""}
+    ${q.length?q.map(i=>`<div class="q"><img data-thumb="${esc(i.folder)}" alt="" class="ph"><div>
+      <div class="when">${i.hold?"ON HOLD":i.due?when(i.due):""} · ${i.slides} slides</div>
+      <div class="hook">${esc(i.hook)}</div><div class="muted" style="font-size:11px">${esc(i.folder)}</div></div></div>`).join("")
+      :`<p class="muted" style="color:var(--tomato)">The queue is empty. Nothing will post until new posts are added.</p>`}
+    ${q.length && q.filter(i=>!i.hold).length<4?`<p class="muted" style="color:var(--tomato)">Only ${q.filter(i=>!i.hold).length} posts left. Time to make the next batch.</p>`:""}
+  </section>`;
+}
+
+function replies(D){
+  const r = D.replies || [];
+  const label = {sent:"replied",draft:D.autoreply_live?"waiting":"draft",skipped:"left for you"};
+  return `<section class="wide"><h2>Comments and Toast's replies</h2>
+    <p class="muted">${D.autoreply_live?"Auto-replies are <b>live</b>: Toast answers new comments every 3 hours.":"Auto-replies are in <b>preview</b>: Toast drafts replies here but doesn't post them. Tap a draft to copy it, or turn on live mode (see README)."} Spam and rude comments are never answered automatically.</p>
+    ${r.length?r.slice(0,25).map(c=>`<div class="reply"><span class="pill ${c.status==="sent"?"on":c.status==="skipped"?"warn":""} status">${label[c.status]||esc(c.status)}</span>
+      <div class="who">@${esc(c.username)} on <a href="${esc(c.permalink)}" target="_blank" rel="noopener">${esc((c.post||"").slice(0,40))}</a></div>
+      <div class="them">${esc(c.text)}</div>
+      ${c.reply?`<div class="toast" data-copy="${esc(c.reply)}">🍞 ${esc(c.reply)}</div>`:""}</div>`).join("")
+      :`<p class="muted">No comments yet.</p>`}
+  </section>`;
+}
+
+async function render(){
+  let D;
+  try { D = await loadData(); }
+  catch(e){ return showSetup(cfg.token ? "Couldn't load: "+e.message+". Check the token and repo name." : ""); }
+  const upd = new Date(D.updated);
+  $("#sub").innerHTML = `@myhumanasked · updated ${esc(upd.toLocaleString("en-AU",{timeZone:TZ,day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}
+    <span class="pill ${D.paused?"warn":"on"}">${D.paused?"posting paused":"posting on"}</span>
+    <span class="pill ${D.autoreply_live?"on":""}">replies ${D.autoreply_live?"live":"preview"}</span>
+    <button class="link" id="logout">disconnect</button>`;
+  $("#logout").onclick = () => { localStorage.removeItem("toast.token"); location.reload(); };
+  const w = (D.warnings||[]).length ? `<section class="wide"><div class="warns"><b>Needs attention</b><ul style="margin:6px 0 0;padding-left:18px">${D.warnings.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></section>` : "";
+  $("#app").innerHTML = w + numbers(D) + growth(D) + queue(D) + postsTable(D) + replies(D);
+  document.querySelectorAll("[data-copy]").forEach(el => el.onclick = () => copy(el.dataset.copy));
+  document.querySelectorAll(".check input").forEach(cb => cb.onchange = () => {
+    const key = "toast.done."+today, s = new Set(JSON.parse(localStorage.getItem(key)||"[]"));
+    cb.checked ? s.add(cb.dataset.id) : s.delete(cb.dataset.id);
+    localStorage.setItem(key, JSON.stringify([...s])); render();
+  });
+  document.querySelectorAll("img[data-thumb]").forEach(async img => { const u = await thumb(img.dataset.thumb); if (u) img.src = u; });
+}
+render();
+</script>
+</body>
+</html>
